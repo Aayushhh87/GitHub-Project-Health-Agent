@@ -62,6 +62,9 @@ export interface Finding {
   severity: Severity;
   description: string;
   evidence: string[];
+  confidence?: number;
+  score_impact?: number;
+  evidence_items?: string[];
   category: string;
   file: string | null;
   line: number | null;

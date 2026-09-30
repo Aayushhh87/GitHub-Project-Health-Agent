@@ -2,6 +2,14 @@
 
 import { FormEvent, useState } from "react";
 
+import { CategoryScores } from "../components/CategoryScores";
+import { DependencyCard } from "../components/DependencyCard";
+import { EvidenceColumns } from "../components/EvidenceColumns";
+import { FindingsList } from "../components/FindingsList";
+import { InsightsPanel } from "../components/InsightsPanel";
+import { ReportHeader } from "../components/ReportHeader";
+import { RepositoryStats } from "../components/RepositoryStats";
+import { TestingCard } from "../components/TestingCard";
 import { analyzeRepository } from "../lib/api";
 import type { HealthReport } from "../types/report";
 
@@ -14,15 +22,32 @@ export default function Home() {
   const [repositoryUrl, setRepositoryUrl] = useState("");
   const [report, setReport] = useState<HealthReport | null>(null);
   const [error, setError] = useState("");
+  const [validationError, setValidationError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function isGitHubRepositoryUrl(value: string): boolean {
+    try {
+      const url = new URL(value.trim());
+      const pathParts = url.pathname.split("/").filter(Boolean);
+      const repository = pathParts[1]?.replace(/\.git$/, "");
+
+      return (
+        (url.protocol === "https:" || url.protocol === "http:") &&
+        (url.hostname === "github.com" || url.hostname === "www.github.com") &&
+        pathParts.length === 2 &&
+        Boolean(pathParts[0] && repository)
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  async function submitRepository(url: string) {
     setError("");
     setReport(null);
     setIsLoading(true);
     try {
-      setReport(await analyzeRepository(repositoryUrl));
+      setReport(await analyzeRepository(url));
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -34,6 +59,21 @@ export default function Home() {
     }
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedUrl = repositoryUrl.trim();
+
+    if (!isGitHubRepositoryUrl(trimmedUrl)) {
+      setValidationError(
+        "Enter a valid GitHub repository URL, such as github.com/owner/repository.",
+      );
+      return;
+    }
+
+    setValidationError("");
+    void submitRepository(trimmedUrl);
+  }
+
   return (
     <main className="page-shell">
       <header className="topbar">
@@ -43,7 +83,7 @@ export default function Home() {
           </span>
           <span>Project Health Agent</span>
         </div>
-          <span className="phase-chip">PHASE 5 / AI + SCORING</span>
+        <span className="phase-chip">v0.1</span>
       </header>
 
       <section className="hero">
@@ -62,14 +102,26 @@ export default function Home() {
               id="repository-url"
               type="url"
               value={repositoryUrl}
-              onChange={(event) => setRepositoryUrl(event.target.value)}
+              onChange={(event) => {
+                setRepositoryUrl(event.target.value);
+                if (validationError) {
+                  setValidationError("");
+                }
+              }}
               placeholder="https://github.com/owner/repository"
               required
+              aria-invalid={Boolean(validationError)}
+              aria-describedby={validationError ? "repository-url-error" : undefined}
             />
             <button type="submit" disabled={isLoading}>
               {isLoading ? "Reading repository…" : "Analyze repository"}
             </button>
           </div>
+          {validationError && (
+            <p className="field-error" id="repository-url-error">
+              {validationError}
+            </p>
+          )}
           <div className="form-footer">
             <span>Public repositories only</span>
             <span>Nothing is cloned locally</span>
@@ -90,225 +142,67 @@ export default function Home() {
         </div>
       </section>
 
-      {error && <p className="error-message" role="alert">{error}</p>}
-
-      {report && (
-        <section className="report" aria-live="polite">
-          <div className="report-heading">
-            <div>
-              <p className="eyebrow">Repository snapshot</p>
-              <h2>
-                {report.repository.owner}/{report.repository.name}
-              </h2>
-            </div>
-            <span className="status-badge">
-              {report.overall_score != null
-                ? `Score ${report.overall_score}`
-                : "Read complete"}
-            </span>
-          </div>
-          <p className="report-summary">{report.summary}</p>
-          {report.repository.description && (
-            <p className="report-description">{report.repository.description}</p>
-          )}
-          <div className="repository-meta">
-            <span>★ {report.repository.stars.toLocaleString()} stars</span>
-            <span>⑂ {report.repository.forks.toLocaleString()} forks</span>
-            <span>Branch: {report.repository.default_branch}</span>
-          </div>
-          <div className="stats-grid">
-            <article className="stat">
-              <span>Total files</span>
-              <strong>{report.statistics.total_files_found.toLocaleString()}</strong>
-            </article>
-            <article className="stat">
-              <span>Analyzed</span>
-              <strong>{report.statistics.files_analyzed.toLocaleString()}</strong>
-            </article>
-            <article className="stat">
-              <span>Skipped</span>
-              <strong>{report.statistics.files_skipped.toLocaleString()}</strong>
-            </article>
-            <article className="stat">
-              <span>Source size</span>
-              <strong>
-                {Math.round(
-                  report.statistics.total_source_size / 1024,
-                ).toLocaleString()}{" "}
-                KB
-              </strong>
-            </article>
-          </div>
-          <div className="evidence-columns">
-            <div>
-              <h3>Detected languages</h3>
-              {Object.keys(report.languages).length > 0 ? (
-                <ul className="language-list">
-                  {Object.entries(report.languages).map(([language, count]) => (
-                    <li key={language}>
-                      <span>{language}</span>
-                      <strong>{count}</strong>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted">No recognized source extensions found.</p>
-              )}
-            </div>
-            <div>
-              <h3>Analyzed file paths</h3>
-              {report.files.filter((file) => !file.skipped).length > 0 ? (
-                <ul className="file-list">
-                  {report.files
-                    .filter((file) => !file.skipped)
-                    .map((file) => (
-                      <li key={file.path}>{file.path}</li>
-                    ))}
-                </ul>
-              ) : (
-                <p className="muted">No files were available for analysis.</p>
-              )}
-            </div>
-          </div>
-          <div className="category-grid">
-            {report.category_scores.map((category) => (
-              <article className="category" key={category.category}>
-                <span>{category.category}</span>
-                <strong>
-                  {category.score != null ? category.score : "—"}
-                </strong>
-                <small>{category.status.replace("_", " ")}</small>
-              </article>
-            ))}
-          </div>
-          <div className="findings">
-            <div className="findings-heading">
-              <h3>Quality and security findings</h3>
-              <span>{report.findings.length} detected</span>
-            </div>
-            {report.findings.length > 0 ? (
-              <ul className="finding-list">
-                {report.findings.map((finding, index) => (
-                  <li key={`${finding.title}-${finding.file}-${finding.line}-${index}`}>
-                    <div className="finding-title">
-                      <strong>{finding.title}</strong>
-                      <span className={`severity severity-${finding.severity}`}>
-                        {finding.severity}
-                      </span>
-                    </div>
-                    <p>{finding.category}{finding.file ? ` · ${finding.file}` : ""}{finding.line ? `:${finding.line}` : ""}</p>
-                    <p>{finding.description}</p>
-                    {finding.evidence.map((evidence) => (
-                      <code key={evidence}>{evidence}</code>
-                    ))}
-                    {finding.recommendation && <small>{finding.recommendation}</small>}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">No quality or security findings were detected.</p>
+      {error && (
+        <div className="error-message" role="alert">
+          <span className="error-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>We couldn’t analyze that repository.</strong>
+            <p>{error}</p>
+            {error.toLowerCase().includes("rate limit") && (
+              <small>
+                A backend <code>GITHUB_TOKEN</code> can increase GitHub API limits.
+              </small>
             )}
           </div>
-          <div className="analysis-metadata">
-            <article>
-              <h3>Dependencies</h3>
-              <p>
-                {report.dependencies.has_dependency_management
-                  ? `${report.dependencies.dependency_count ?? "Unknown"} dependencies across ${report.dependencies.ecosystems.join(", ")}.`
-                  : "No supported dependency management detected."}
-              </p>
-              <small>
-                Manifests: {report.dependencies.manifests.join(", ") || "none"}
-                <br />
-                Lockfiles: {report.dependencies.lockfiles.join(", ") || "none"}
-              </small>
-            </article>
-            <article>
-              <h3>Automated tests</h3>
-              <p>
-                {report.testing.tests_detected
-                  ? `${report.testing.test_file_count} test file${report.testing.test_file_count === 1 ? "" : "s"} detected.`
-                  : "No automated tests detected."}
-              </p>
-              <small>
-                Frameworks: {report.testing.frameworks.join(", ") || "none detected"}
-                <br />
-                Directories: {report.testing.test_directories.join(", ") || "none detected"}
-              </small>
-            </article>
-          </div>
-          {(report.strengths?.length ||
-            report.weaknesses?.length ||
-            report.architecture_insight ||
-            report.documentation_insight) && (
-            <div className="analysis-metadata">
-              {report.strengths && report.strengths.length > 0 && (
-                <article>
-                  <h3>Strengths</h3>
-                  <ul>
-                    {report.strengths.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </article>
-              )}
-              {report.weaknesses && report.weaknesses.length > 0 && (
-                <article>
-                  <h3>Weaknesses</h3>
-                  <ul>
-                    {report.weaknesses.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </article>
-              )}
-              {report.architecture_insight && (
-                <article>
-                  <h3>Architecture insight</h3>
-                  <p>{report.architecture_insight}</p>
-                </article>
-              )}
-              {report.documentation_insight && (
-                <article>
-                  <h3>Documentation insight</h3>
-                  <p>{report.documentation_insight}</p>
-                </article>
-              )}
-            </div>
-          )}
-          {report.recommendations.length > 0 && (
-            <div className="findings">
-              <div className="findings-heading">
-                <h3>Recommendations</h3>
-              </div>
-              <ul className="finding-list">
-                {report.recommendations.map((item) => (
-                  <li key={item}>
-                    <p>{item}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="next-step">
-            <span className="step-index">01</span>
+          <button type="button" onClick={() => void submitRepository(repositoryUrl.trim())}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {isLoading && (
+        <section className="report report-loading" aria-live="polite" aria-busy="true">
+          <div className="loading-status">
+            <span className="loading-spinner" aria-hidden="true" />
             <div>
-              <strong>
-                {report.ai_enabled
-                  ? "AI synthesis and scoring complete"
-                  : "Deterministic scoring complete"}
-              </strong>
-              <p>
-                Category scores are calculated from severity-weighted findings.
-                Architecture insight does not affect the overall score.
-                {report.ai_enabled
-                  ? ""
-                  : " Set GEMINI_API_KEY to enable AI narrative synthesis."}
-              </p>
+              <strong>Reading repository…</strong>
+              <p>Collecting metadata, structure, and quality evidence.</p>
             </div>
+          </div>
+          <div className="skeleton skeleton-heading" />
+          <div className="skeleton skeleton-copy" />
+          <div className="skeleton-grid">
+            <div className="skeleton" />
+            <div className="skeleton" />
+            <div className="skeleton" />
           </div>
         </section>
       )}
+
+      {report && !isLoading && (
+        <section className="report" aria-live="polite">
+          <ReportHeader report={report} />
+          <RepositoryStats report={report} />
+          <EvidenceColumns report={report} />
+          <CategoryScores categories={report.category_scores} />
+          <FindingsList findings={report.findings} />
+          <div className="analysis-metadata">
+            <DependencyCard report={report} />
+            <TestingCard report={report} />
+          </div>
+          <InsightsPanel report={report} />
+        </section>
+      )}
+      <footer className="site-footer">
+        <span>Built for evidence-led project health checks.</span>
+        <a
+          href="https://github.com/Aayushhh87/GitHub-Project-Health-Agent"
+          target="_blank"
+          rel="noreferrer"
+        >
+          View on GitHub
+        </a>
+      </footer>
     </main>
   );
 }
