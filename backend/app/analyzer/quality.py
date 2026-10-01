@@ -288,12 +288,14 @@ def _finding(
     description: str,
     evidence: list[str],
     recommendation: str,
+    confidence: float = 1.0,
+    score_impact: float = 3.0,
 ) -> Finding:
     return Finding(
     title=title,
-    severity=severity.LOW,
-    confidence=1.0,
-    score_impact=3.0,
+    severity=severity,
+    confidence=confidence,
+    score_impact=score_impact,
 
     category="Code Quality",
     file=path,

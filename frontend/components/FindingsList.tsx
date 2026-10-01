@@ -62,7 +62,7 @@ export function FindingsList({ findings }: FindingsListProps) {
   }
 
   return (
-    <div className="findings">
+    <div className="findings" id="findings">
       <div className="findings-heading">
         <h3>Quality and security findings</h3>
         <span>{findings.length} detected</span>

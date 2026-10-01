@@ -77,9 +77,25 @@ export interface CategoryScore {
   status: CategoryStatus;
 }
 
+export interface ScoreBreakdownItem {
+  rule_key: string;
+  severity: Severity;
+  occurrence_count: number;
+  raw_deduction: number;
+  applied_deduction: number;
+}
+
 export interface HealthReport {
+  _sample?: boolean;
   repository: RepositoryInfo;
   overall_score: number | null;
+  scoring_version?: string | null;
+  score_low?: number | null;
+  score_high?: number | null;
+  coverage_ratio?: number | null;
+  size_factor?: number | null;
+  analyzed_loc?: number | null;
+  score_breakdown?: Record<string, ScoreBreakdownItem[]>;
   category_scores: CategoryScore[];
   summary: string;
   findings: Finding[];

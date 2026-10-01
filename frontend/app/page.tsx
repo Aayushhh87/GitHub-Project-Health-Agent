@@ -9,7 +9,10 @@ import { FindingsList } from "../components/FindingsList";
 import { InsightsPanel } from "../components/InsightsPanel";
 import { ReportHeader } from "../components/ReportHeader";
 import { RepositoryStats } from "../components/RepositoryStats";
+import { ScoringExplainer } from "../components/ScoringExplainer";
 import { TestingCard } from "../components/TestingCard";
+import { TopFixes } from "../components/TopFixes";
+import { VerdictBanner } from "../components/VerdictBanner";
 import { analyzeRepository } from "../lib/api";
 import type { HealthReport } from "../types/report";
 
@@ -24,6 +27,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [validationError, setValidationError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isSample, setIsSample] = useState(false);
 
   function isGitHubRepositoryUrl(value: string): boolean {
     try {
@@ -45,6 +49,7 @@ export default function Home() {
   async function submitRepository(url: string) {
     setError("");
     setReport(null);
+    setIsSample(false);
     setIsLoading(true);
     try {
       setReport(await analyzeRepository(url));
@@ -72,6 +77,29 @@ export default function Home() {
 
     setValidationError("");
     void submitRepository(trimmedUrl);
+  }
+
+  async function loadSampleReport() {
+    setError("");
+    setReport(null);
+    setIsSample(false);
+    setIsLoading(true);
+    try {
+      const response = await fetch("/sample-report.json");
+      if (!response.ok) {
+        throw new Error("The sample report could not be loaded.");
+      }
+      setReport((await response.json()) as HealthReport);
+      setIsSample(true);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The sample report could not be loaded.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -115,6 +143,14 @@ export default function Home() {
             />
             <button type="submit" disabled={isLoading}>
               {isLoading ? "Reading repository…" : "Analyze repository"}
+            </button>
+            <button
+              className="secondary-button"
+              type="button"
+              disabled={isLoading}
+              onClick={() => void loadSampleReport()}
+            >
+              View sample report
             </button>
           </div>
           {validationError && (
@@ -181,16 +217,29 @@ export default function Home() {
 
       {report && !isLoading && (
         <section className="report" aria-live="polite">
+          {isSample && <p className="sample-label">Sample data</p>}
+          <VerdictBanner
+            overallScore={report.overall_score}
+            categories={report.category_scores}
+          />
           <ReportHeader report={report} />
           <RepositoryStats report={report} />
-          <EvidenceColumns report={report} />
           <CategoryScores categories={report.category_scores} />
+          <TopFixes
+            findings={report.findings}
+            overallScore={report.overall_score}
+          />
+          <ScoringExplainer />
           <FindingsList findings={report.findings} />
-          <div className="analysis-metadata">
-            <DependencyCard report={report} />
-            <TestingCard report={report} />
-          </div>
-          <InsightsPanel report={report} />
+          <details className="detailed-evidence">
+            <summary>Show detailed evidence</summary>
+            <EvidenceColumns report={report} />
+            <div className="analysis-metadata">
+              <DependencyCard report={report} />
+              <TestingCard report={report} />
+            </div>
+            <InsightsPanel report={report} />
+          </details>
         </section>
       )}
       <footer className="site-footer">

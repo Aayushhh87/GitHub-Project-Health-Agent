@@ -12,7 +12,7 @@ from app.models.report import (
     RepositoryInfo,
     RepositoryStatistics,
 )
-from app.scoring.engine import calculate_scores
+from app.scoring.engine import SCORING_VERSION, calculate_score_breakdown
 
 router = APIRouter()
 analyzer = RepositoryAnalyzer()
@@ -55,7 +55,9 @@ async def analyze_repository(
             content={"error": "Repository ingestion failed unexpectedly."},
         )
 
-    category_scores, overall_score = calculate_scores(snapshot)
+    score_result = calculate_score_breakdown(snapshot)
+    category_scores = score_result.category_scores
+    overall_score = score_result.overall_score
 
     summary = (
         f"Collected {snapshot.files_analyzed} text files from "
@@ -121,6 +123,25 @@ async def analyze_repository(
             topics=snapshot.metadata.topics,
         ),
         overall_score=overall_score,
+        scoring_version=SCORING_VERSION,
+        score_low=score_result.score_low,
+        score_high=score_result.score_high,
+        coverage_ratio=score_result.coverage_ratio,
+        size_factor=score_result.size_factor,
+        analyzed_loc=score_result.analyzed_loc,
+        score_breakdown={
+            category: [
+                {
+                    "rule_key": item.rule_key,
+                    "severity": item.severity,
+                    "occurrence_count": item.occurrence_count,
+                    "raw_deduction": item.raw_deduction,
+                    "applied_deduction": item.applied_deduction,
+                }
+                for item in items
+            ]
+            for category, items in score_result.breakdown.items()
+        },
         category_scores=category_scores,
         summary=summary,
         findings=snapshot.findings,

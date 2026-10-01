@@ -100,24 +100,24 @@ def analyze_tests(
     )
     if not tests_detected and files:
         finding = Finding(
-    title="No automated tests detected",
-    severity=Severity.MEDIUM,
-    category="Testing",
-    file=None,
-    line=None,
-    description="No common automated test files, directories, or framework configuration were found.",
-    evidence=[
-        "Test detection checked common naming conventions and framework markers."
-    ],
-    evidence_items=[
-        EvidenceItem(
-            source="test_detection",
-            description="Test detection checked common naming conventions and framework markers.",
+            title="No automated tests detected",
+            severity=Severity.MEDIUM,
+            category="Testing",
+            file=None,
+            line=None,
+            description="No common automated test files, directories, or framework configuration were found.",
+            evidence=[
+                "Test detection checked common naming conventions and framework markers."
+            ],
+            evidence_items=[
+                EvidenceItem(
+                    source="test_detection",
+                    description="Test detection checked common naming conventions and framework markers.",
+                )
+            ],
+            recommendation="Add automated tests appropriate to the project's runtime and critical behavior.",
+            confidence=0.95,
+            score_impact=8.0,
         )
-    ],
-    recommendation="Add automated tests appropriate to the project's runtime and critical behavior.",
-    confidence=0.95,
-score_impact=8.0,
-)
         return report, [finding]
     return report, []

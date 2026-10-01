@@ -147,6 +147,28 @@ h1 {
   gap: 10px;
 }
 
+.input-row .secondary-button {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.input-row .secondary-button:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.sample-label {
+  width: fit-content;
+  margin: 0 0 18px;
+  padding: 6px 9px;
+  background: #fff1cf;
+  color: #765313;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 input {
   min-width: 0;
   flex: 1;
@@ -338,6 +360,141 @@ button:disabled {
   animation: rise 360ms ease both;
 }
 
+.verdict-banner {
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border-left: 4px solid var(--verdict-color, var(--muted));
+  background: color-mix(in srgb, var(--verdict-color, var(--muted)) 10%, var(--card));
+}
+
+.verdict-banner .eyebrow {
+  margin-bottom: 6px;
+}
+
+.verdict-banner strong {
+  display: block;
+  color: var(--verdict-color, var(--ink));
+  font-family: Georgia, serif;
+  font-size: 26px;
+}
+
+.verdict-banner p:last-child {
+  margin: 5px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.verdict-banner-excellent { --verdict-color: #2f7151; }
+.verdict-banner-good { --verdict-color: #4f86a8; }
+.verdict-banner-fair { --verdict-color: #87651b; }
+.verdict-banner-needs-work { --verdict-color: var(--signal-dark); }
+.verdict-banner-neutral { --verdict-color: var(--muted); }
+
+.top-fixes {
+  margin: 28px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--signal) 6%, var(--card));
+}
+
+.top-fixes .findings-heading {
+  margin-bottom: 14px;
+}
+
+.top-fixes .eyebrow {
+  margin-bottom: 4px;
+}
+
+.top-fix-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-fix-list li {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.top-fix-heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top-fix-heading strong {
+  color: var(--ink);
+}
+
+.top-fix-meta,
+.top-fix-recommendation,
+.top-fix-impact {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.top-fix-impact {
+  color: var(--signal-dark);
+  font-weight: 700;
+}
+
+.text-link {
+  color: var(--signal-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scoring-explainer {
+  margin: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.scoring-explainer summary {
+  padding: 15px 0;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.scoring-explainer-content {
+  max-width: 680px;
+  padding: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.scoring-explainer-content p {
+  margin: 0 0 10px;
+}
+
+.scoring-explainer-content ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.detailed-evidence {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.detailed-evidence summary {
+  padding: 16px 0;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.detailed-evidence > .analysis-metadata {
+  margin-top: 24px;
+}
+
 .report-heading {
   display: flex;
   gap: 18px;
@@ -409,6 +566,15 @@ button:disabled {
 .score-gauge-fair { --score-color: #87651b; }
 .score-gauge-needs-work { --score-color: var(--signal-dark); }
 .score-gauge-neutral { --score-color: var(--muted); }
+
+.score-confidence-note {
+  max-width: 13rem;
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-align: center;
+}
 
 h2 {
   font-size: clamp(30px, 5vw, 54px);
@@ -565,12 +731,14 @@ h2 {
 .finding-list {
   display: grid;
   gap: 12px;
+  min-width: 0;
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .finding-list li {
+  min-width: 0;
   padding: 14px;
   border-left: 3px solid var(--signal);
   background: var(--paper);
@@ -578,6 +746,7 @@ h2 {
 
 .finding-list details summary {
   display: flex;
+  min-width: 0;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
@@ -602,6 +771,7 @@ h2 {
 
 .finding-summary {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -616,6 +786,7 @@ h2 {
 }
 
 .finding-location {
+  flex: 0 1 42%;
   overflow: hidden;
   max-width: 42%;
   color: var(--muted);
@@ -640,6 +811,8 @@ h2 {
 }
 
 .finding-details code {
+  min-width: 0;
+  overflow-wrap: anywhere;
   overflow: auto;
   color: var(--navy);
   font-family: "SFMono-Regular", Consolas, monospace;
@@ -672,6 +845,11 @@ h2 {
 }
 
 @media (prefers-color-scheme: dark) {
+  .sample-label {
+    background: #473c24;
+    color: #f0d98e;
+  }
+
   .status-badge,
   .severity-low,
   .severity-info {
@@ -1030,6 +1208,10 @@ h2 {
   }
 
   .input-row button {
+    min-height: 50px;
+  }
+
+  .input-row .secondary-button {
     min-height: 50px;
   }
 

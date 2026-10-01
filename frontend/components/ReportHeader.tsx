@@ -1,4 +1,5 @@
 import type { HealthReport } from "../types/report";
+import { ScoreConfidenceNote } from "./ScoreConfidenceNote";
 import { ScoreGauge } from "./ScoreGauge";
 
 interface ReportHeaderProps {
@@ -17,6 +18,11 @@ export function ReportHeader({ report }: ReportHeaderProps) {
         </div>
         <div className="report-score">
           <ScoreGauge score={report.overall_score} />
+          <ScoreConfidenceNote
+            scoreLow={report.score_low}
+            scoreHigh={report.score_high}
+            coverageRatio={report.coverage_ratio}
+          />
           <span className="status-badge">
             {report.overall_score != null
               ? `Score ${report.overall_score}`

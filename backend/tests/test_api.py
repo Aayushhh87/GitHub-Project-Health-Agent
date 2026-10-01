@@ -65,6 +65,12 @@ def test_valid_github_url(monkeypatch) -> None:
     assert response.json()["statistics"]["files_analyzed"] == 1
     assert response.json()["phase"] == "Phase 5 — AI analysis and deterministic scoring"
     assert response.json()["overall_score"] is not None
+    assert response.json()["scoring_version"] == "2.0"
+    assert response.json()["score_low"] <= response.json()["overall_score"]
+    assert response.json()["score_high"] >= response.json()["overall_score"]
+    assert response.json()["coverage_ratio"] == 0.5
+    assert response.json()["analyzed_loc"] == 0
+    assert isinstance(response.json()["score_breakdown"], dict)
     assert isinstance(response.json()["category_scores"], list)
     assert len(response.json()["category_scores"]) == 5
     assert response.json()["ai_enabled"] is False

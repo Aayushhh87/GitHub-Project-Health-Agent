@@ -1,122 +1,114 @@
 # GitHub Project Health Agent
 
-GitHub Project Health Agent is an evidence-driven system that analyzes a
-public GitHub repository and produces a structured Project Health Report.
+Understand the health of a public GitHub repository through deterministic
+evidence and an optional explanatory AI narrative.
 
-## Current phase
+[![CI](https://github.com/Aayushhh87/GitHub-Project-Health-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayushhh87/GitHub-Project-Health-Agent/actions/workflows/ci.yml)
 
-**Phase 5 — AI Analysis + Deterministic Scoring**
+## Live demo
 
-The system collects repository evidence via the GitHub REST API, runs
-deterministic analyzers (quality, security, dependencies, tests), computes
-weighted category scores, and optionally synthesizes a narrative with Gemini
-when `GEMINI_API_KEY` is configured.
+Try the hosted demo at [<LIVE_URL>](<LIVE_URL>). The first load may be slow
+when the free hosting service is waking up. See [DEPLOY.md](./DEPLOY.md) to
+prepare your own deployment.
 
-## Planned architecture
+<!-- SCREENSHOT HERE -->
 
-```text
-frontend/  Next.js + TypeScript + Tailwind-ready UI
-backend/   FastAPI + Pydantic + httpx GitHub REST client + google-genai
-docs/      Architecture and product documentation
+## Quick start
+
+### Docker
+
+Copy the backend environment example to a root `.env` file, then start both
+services:
+
+```bash
+cp backend/.env.example .env
+docker compose up --build
 ```
 
-The backend and frontend are intentionally separate so the project can be
-continued with Claude Code or another coding agent from its GitHub repository.
-GitHub REST API access will be the source of repository evidence; repositories
-will not be cloned or downloaded with shell commands.
+The frontend is available at `http://localhost:3000` and the backend at
+`http://localhost:8000`. `GITHUB_TOKEN` and `GEMINI_API_KEY` are optional.
 
-## Technology stack
+### Manual
 
-- Python 3.11+
-- FastAPI and Pydantic
-- httpx for GitHub REST API requests
-- google-genai for optional Gemini AI synthesis
-- Next.js, TypeScript, and React
-- React + Vite preview app in `artifacts/github-project-health-agent`
-- GitHub REST API
-- pytest for backend tests
+Create the backend environment and run it from `backend/`:
 
-No authentication, database, queue, cache, agent framework, automatic code
-fixing, commits, pull requests, or issue creation are part of this phase.
+```bash
+cp .env.example .env
+python -m venv .venv
+source .venv/bin/activate       # Windows: .venv\\Scripts\\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
 
-## Folder structure
+In a second terminal, run the frontend:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The browser-facing API URL defaults to `http://localhost:8000`. Set
+`frontend/.env.local` with `NEXT_PUBLIC_API_BASE_URL` when the backend runs
+elsewhere.
+
+## Project structure
 
 ```text
 github-project-health-agent/
+├── backend/
+│   ├── app/
+│   │   ├── api/routes/
+│   │   ├── ai/
+│   │   ├── analyzer/
+│   │   ├── github/
+│   │   ├── models/
+│   │   ├── scoring/
+│   │   └── utils/
+│   ├── tests/
+│   ├── Dockerfile
+│   └── requirements.txt
 ├── frontend/
 │   ├── app/
 │   ├── components/
 │   ├── lib/
-│   └── types/
-├── backend/
-│   ├── app/
-│   │   ├── api/routes/
-│   │   ├── github/
-│   │   ├── analyzer/
-│   │   ├── ai/
-│   │   ├── scoring/
-│   │   ├── models/
-│   │   └── utils/
-│   └── tests/
-├── artifacts/
-│   ├── api-server/                  # local preview API adapter
-│   └── github-project-health-agent/ # Replit preview UI
+│   ├── public/
+│   ├── types/
+│   └── Dockerfile
 ├── docs/
-├── README.md
-└── .gitignore
+├── artifacts/          # retained generated/preview artifacts
+├── mockup-sandbox/     # retained experiment
+├── lib/                # retained workspace libraries
+├── scripts/            # retained workspace scripts
+├── docker-compose.yml
+├── LICENSE
+└── README.md
 ```
 
-## Local setup
+## Design decisions
 
-### Backend
+- Deterministic scoring runs first from observable repository evidence.
+- AI is optional and explains or summarizes results; it does not change the
+  deterministic score.
+- The analyzer uses GitHub REST API evidence. Repository code is not cloned or
+  executed by the backend.
+- Findings, category scores, and recommendations remain visible in the typed
+  report returned by the API.
 
-From the repository root:
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate       # Windows: .venv\\Scripts\\activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload --port 8000
-```
-
-Secrets are supplied only through environment variables. Never commit `.env`
-files or real credentials. `GITHUB_TOKEN` is optional and is used for higher
-GitHub API rate limits. `GEMINI_API_KEY` enables optional AI narrative
-synthesis (scoring still runs without it). `GEMINI_MODEL` defaults to
-`gemini-2.0-flash`.
-
-### Frontend
-
-In a second terminal:
-
-```bash
-cd frontend
-pnpm install
-pnpm dev
-```
-
-The Next.js development server proxies `/api/*` to `http://localhost:8000` by
-default. Set `BACKEND_URL` to point to another local backend, or set
-`NEXT_PUBLIC_API_BASE_URL` when the browser should call an API directly.
-
-### Replit preview
-
-The workspace preview uses the React + Vite app under
-`artifacts/github-project-health-agent` and the existing API service under
-`artifacts/api-server`. These are a preview adapter around the same contract;
-the portable source of truth remains `frontend/` and `backend/`.
-
-## API
+## Backend API
 
 ### `GET /`
 
-Returns:
+Returns a lightweight health response:
 
 ```json
 { "status": "ok" }
 ```
+
+### `GET /api/healthz`
+
+Returns the same health response and is used by the Docker Compose backend
+healthcheck.
 
 ### `POST /api/analyze`
 
@@ -128,38 +120,26 @@ Request:
 }
 ```
 
-The response contains typed repository information, category scores, overall
-score, summary, findings, recommendations, and optional AI synthesis fields.
+The response includes repository metadata, category scores, the overall score,
+findings, recommendations, and optional AI narrative fields.
 
-To try the API locally:
+## Checks
 
-```bash
-curl http://localhost:8000/
-curl -X POST http://localhost:8000/api/analyze \\
-  -H "Content-Type: application/json" \\
-  -d '{"repository_url":"https://github.com/torvalds/linux"}'
-```
-
-## Tests
-
-With the backend dependencies installed:
+Backend tests from the repository root:
 
 ```bash
-cd backend
-pytest
+PYTHONPATH=backend python -m pytest backend/tests -q
 ```
 
-## Safety limits
+Frontend checks from `frontend/`:
 
-The filtering foundation defines configurable defaults:
+```bash
+npm run typecheck
+npm run build
+```
 
-- `MAX_FILES=500`
-- `MAX_FILE_SIZE=200 KB`
-- `MAX_TOTAL_SOURCE_SIZE=10 MB`
+## Configuration
 
-They can be overridden through environment variables.
-
-## Remaining work
-
-- Optional UI polish for score visualization
-- Optional richer documentation analyzer signals.
+The backend example is at [`backend/.env.example`](backend/.env.example).
+The frontend example is at [`frontend/.env.example`](frontend/.env.example).
+Never commit `.env` files or real credentials.

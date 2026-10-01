@@ -211,6 +211,14 @@ class CategoryScore(BaseModel):
     status: CategoryStatus
 
 
+class ScoreBreakdownItem(BaseModel):
+    rule_key: str
+    severity: Severity
+    occurrence_count: int = Field(ge=0)
+    raw_deduction: float = Field(ge=0)
+    applied_deduction: float = Field(ge=0)
+
+
 class HealthReport(BaseModel):
     repository: RepositoryInfo
 
@@ -219,6 +227,39 @@ class HealthReport(BaseModel):
         ge=0,
         le=100,
     )
+
+    scoring_version: str | None = None
+
+    score_low: float | None = Field(
+        default=None,
+        ge=0,
+        le=100,
+    )
+
+    score_high: float | None = Field(
+        default=None,
+        ge=0,
+        le=100,
+    )
+
+    coverage_ratio: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+    )
+
+    size_factor: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+    )
+
+    analyzed_loc: int | None = Field(
+        default=None,
+        ge=0,
+    )
+
+    score_breakdown: dict[str, list[ScoreBreakdownItem]] | None = None
 
     category_scores: list[CategoryScore] = Field(
         default_factory=list

@@ -1,0 +1,139 @@
+{
+  "_sample": true,
+  "repository": {
+    "url": "https://github.com/example/launch-ready",
+    "owner": "example",
+    "name": "launch-ready",
+    "description": "A small example service with clear documentation and automated checks.",
+    "default_branch": "main",
+    "stars": 184,
+    "forks": 21,
+    "open_issues": 4,
+    "language": "TypeScript",
+    "size_kb": 128,
+    "topics": ["typescript", "testing"]
+  },
+  "overall_score": 78.5,
+  "scoring_version": "2.0",
+  "score_low": 74.5,
+  "score_high": 82.5,
+  "coverage_ratio": 0.84,
+  "size_factor": 1,
+  "analyzed_loc": 1240,
+  "score_breakdown": {
+    "Code Quality": [
+      {
+        "rule_key": "todo comment in source",
+        "severity": "low",
+        "occurrence_count": 2,
+        "raw_deduction": 4.5,
+        "applied_deduction": 4.5
+      }
+    ],
+    "Security": [],
+    "Testing": [],
+    "Dependencies": [],
+    "Documentation": []
+  },
+  "category_scores": [
+    {"category": "Code Quality", "score": 95.5, "status": "complete"},
+    {"category": "Security", "score": 100, "status": "complete"},
+    {"category": "Testing", "score": 70, "status": "complete"},
+    {"category": "Dependencies", "score": 82, "status": "complete"},
+    {"category": "Documentation", "score": 90, "status": "complete"}
+  ],
+  "summary": "The project has a solid foundation with strong security and documentation. Improving test coverage and tightening dependency versions would make it more resilient.",
+  "findings": [
+    {
+      "title": "Loose dependency version",
+      "severity": "medium",
+      "description": "A dependency uses a broad version range.",
+      "evidence": ["express: ^4.18.0"],
+      "evidence_items": [],
+      "confidence": 0.95,
+      "score_impact": 8,
+      "category": "Dependencies",
+      "file": "package.json",
+      "line": 18,
+      "recommendation": "Pin production dependencies and commit the lockfile."
+    },
+    {
+      "title": "TODO comment in source",
+      "severity": "low",
+      "description": "The source contains an unfinished-work marker.",
+      "evidence": ["// TODO: add retry coverage"],
+      "evidence_items": [],
+      "confidence": 0.9,
+      "score_impact": 3,
+      "category": "Code Quality",
+      "file": "src/client.ts",
+      "line": 42,
+      "recommendation": "Resolve the TODO or track it in an issue."
+    },
+    {
+      "title": "Limited test coverage",
+      "severity": "high",
+      "description": "The repository has tests, but important behavior is not covered.",
+      "evidence": ["tests/client.test.ts"],
+      "evidence_items": [],
+      "confidence": 0.8,
+      "score_impact": 12,
+      "category": "Testing",
+      "file": null,
+      "line": null,
+      "recommendation": "Add tests for error handling and the main user flow."
+    }
+  ],
+  "recommendations": [
+    "Add tests for error handling and the main user flow.",
+    "Pin production dependencies and commit the lockfile.",
+    "Keep repository documentation current."
+  ],
+  "phase": "Phase 5 — AI analysis and deterministic scoring",
+  "statistics": {
+    "total_files_found": 32,
+    "files_analyzed": 27,
+    "files_skipped": 5,
+    "total_source_size": 131072,
+    "truncated": false,
+    "truncation_reason": null
+  },
+  "stats": {
+    "total_files_found": 32,
+    "files_analyzed": 27,
+    "files_skipped": 5,
+    "total_source_size": 131072,
+    "truncated": false,
+    "truncation_reason": null
+  },
+  "dependencies": {
+    "has_dependency_management": true,
+    "ecosystems": ["npm"],
+    "manifests": ["package.json"],
+    "lockfiles": ["package-lock.json"],
+    "dependency_count": 14,
+    "production_dependencies": 8,
+    "development_dependencies": 6,
+    "pinned_dependencies": 10,
+    "loose_dependencies": 4
+  },
+  "testing": {
+    "tests_detected": true,
+    "test_file_count": 3,
+    "test_directories": ["tests"],
+    "frameworks": ["vitest"],
+    "evidence_files": ["tests/client.test.ts"]
+  },
+  "languages": {"TypeScript": 18, "JavaScript": 5, "JSON": 4},
+  "files": [
+    {"path": "README.md", "size": 3200, "type": "file", "language": "Markdown", "skipped": false, "skip_reason": null},
+    {"path": "package.json", "size": 920, "type": "file", "language": "JSON", "skipped": false, "skip_reason": null},
+    {"path": "src/client.ts", "size": 2100, "type": "file", "language": "TypeScript", "skipped": false, "skip_reason": null},
+    {"path": "tests/client.test.ts", "size": 1800, "type": "file", "language": "TypeScript", "skipped": false, "skip_reason": null}
+  ],
+  "strengths": ["Clear project structure", "No critical security findings"],
+  "weaknesses": ["Test coverage can be improved"],
+  "architecture_insight": "The example uses a small, understandable client-and-tests structure.",
+  "documentation_insight": "The README explains setup and common development commands.",
+  "ai_enabled": false
+}
