@@ -52,10 +52,41 @@ The browser-facing API URL defaults to `http://localhost:8000`. Set
 `frontend/.env.local` with `NEXT_PUBLIC_API_BASE_URL` when the backend runs
 elsewhere.
 
+### Streamlit
+
+The Streamlit interface uses the same FastAPI analysis endpoint and backend
+configuration; it does not duplicate repository analysis. Start the backend
+from `backend/` so it loads `backend/.env`, then run Streamlit from the
+repository root:
+
+```bash
+# Terminal 1 (from the repository root; activate the backend virtual environment)
+cd backend
+python -m uvicorn app.main:app --reload --port 8000
+
+# Terminal 2 (from the repository root)
+# Windows PowerShell:
+.\backend\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+# macOS/Linux:
+backend/.venv/bin/python -m streamlit run streamlit_app.py
+```
+
+The app opens at `http://localhost:8501`. Set the optional
+`STREAMLIT_API_BASE_URL` in `backend/.env` if the backend is hosted elsewhere.
+`GITHUB_TOKEN` is optional and raises GitHub API rate limits; `GEMINI_API_KEY`
+is optional and enables the AI-generated narrative and recommendations.
+`GEMINI_MODEL` is optional and defaults to `gemini-3.8-flash`.
+The dashboard includes the API's actual category scores, finding-backed
+insights and roadmap, and an executive summary. It does not estimate projected
+scores because the scoring engine has no action-to-score projection rules.
+
 ## Project structure
 
 ```text
 github-project-health-agent/
+├── streamlit_app.py
+├── .streamlit/
+│   └── config.toml
 ├── backend/
 │   ├── app/
 │   │   ├── api/routes/

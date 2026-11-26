@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import os
 import re
 from typing import Any
@@ -11,9 +13,11 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.models.report import Finding, RepositorySnapshot
 
-DEFAULT_MODEL = "gemini-2.0-flash"
+DEFAULT_MODEL = "gemini-3.8-flash"
+AI_TIMEOUT_SECONDS = 60
 MAX_FINDINGS = 40
 MAX_EVIDENCE_CHARS = 180
+logger = logging.getLogger(__name__)
 
 _SYSTEM_INSTRUCTION = (
     "You are a senior software engineering reviewer. "
@@ -62,20 +66,33 @@ async def analyze_with_ai(
         from google.genai import types
 
         client = genai.Client(api_key=api_key)
-        response = await client.aio.models.generate_content(
-            model=model,
-            contents=user_content,
-            config=types.GenerateContentConfig(
-                system_instruction=_SYSTEM_INSTRUCTION,
-                temperature=0.2,
-                response_mime_type="application/json",
+        response = await asyncio.wait_for(
+            client.aio.models.generate_content(
+                model=model,
+                contents=user_content,
+                config=types.GenerateContentConfig(
+                    system_instruction=_SYSTEM_INSTRUCTION,
+                    temperature=0.2,
+                    response_mime_type="application/json",
+                ),
             ),
+            timeout=AI_TIMEOUT_SECONDS,
         )
         content = getattr(response, "text", None)
         if not isinstance(content, str) or not content.strip():
             return None
         return _parse_ai_json(content)
-    except Exception:
+    except TimeoutError:
+        logger.warning(
+            "Gemini analysis timed out after %s seconds; returning deterministic results.",
+            AI_TIMEOUT_SECONDS,
+        )
+        return None
+    except Exception as exc:
+        logger.warning(
+            "Gemini analysis failed with %s; returning deterministic results.",
+            type(exc).__name__,
+        )
         return None
 
 

@@ -114,6 +114,27 @@ def test_api_failure_returns_none(monkeypatch) -> None:
     assert asyncio.run(_run()) is None
 
 
+def test_ai_timeout_returns_none(monkeypatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr("app.ai.analyzer.AI_TIMEOUT_SECONDS", 0.001)
+
+    async def slow_generate_content(*, model, contents, config):
+        await asyncio.sleep(0.1)
+        return SimpleNamespace(text="{}")
+
+    client = SimpleNamespace(
+        aio=SimpleNamespace(
+            models=SimpleNamespace(generate_content=slow_generate_content)
+        )
+    )
+    _install_fake_genai(monkeypatch, client=client)
+
+    async def _run():
+        return await analyze_with_ai(_snapshot())
+
+    assert asyncio.run(_run()) is None
+
+
 def test_invalid_json_returns_none(monkeypatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 

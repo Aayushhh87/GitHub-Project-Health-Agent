@@ -60,3 +60,9 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+/GitHub-Project-Health-Agent/
+.venv/
+node_modules/
+__pycache__/
+.env
