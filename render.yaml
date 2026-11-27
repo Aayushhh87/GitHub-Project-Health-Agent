@@ -16,7 +16,7 @@ services:
       - key: GEMINI_MODEL
         value: gemini-2.0-flash
       - key: ALLOWED_ORIGINS
-        value: https://<VERCEL_PROJECT>.vercel.app
+        sync: false
       - key: RATE_LIMIT_ENABLED
         value: "true"
       - key: RATE_LIMIT_PER_MINUTE

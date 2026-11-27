@@ -44,9 +44,12 @@ uvicorn app.main:app --host 0.0.0.0 --port $PORT
 
 1. In Vercel, import the GitHub repository.
 2. Set the project root directory to `frontend`.
-3. Set `NEXT_PUBLIC_API_BASE_URL` to `<BACKEND_URL>`.
-   You may instead leave it unset and set the server-side `BACKEND_URL` to
-   `<BACKEND_URL>`; the frontend will then use its same-origin `/api/*` rewrite.
+3. Set `NEXT_PUBLIC_API_BASE_URL` to the public Render service URL, for example
+   `https://<your-service>.onrender.com` (no trailing slash). Do not use
+   `localhost` or a Render private/internal hostname. This `NEXT_PUBLIC_`
+   variable is included at build time, so redeploy Vercel after changing it.
+   Alternatively, leave it unset and set `BACKEND_URL` to the same public
+   Render URL; the frontend will use its same-origin `/api/*` rewrite.
 4. Deploy the project.
 5. Copy the resulting frontend URL as `<LIVE_URL>`.
 
@@ -61,6 +64,8 @@ In Render, set:
 ALLOWED_ORIGINS=<LIVE_URL>
 ```
 
+The Render Blueprint leaves this value for the dashboard because the Vercel
+origin is specific to your deployment.
 If using a custom domain, use the exact browser origin, including the scheme
 and excluding a trailing path. Redeploy or restart the backend after changing
 the variable, then open `<LIVE_URL>` again.

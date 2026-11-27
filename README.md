@@ -7,9 +7,10 @@ evidence and an optional explanatory AI narrative.
 
 ## Live demo
 
-Try the hosted demo at [<LIVE_URL>](<LIVE_URL>). The first load may be slow
-when the free hosting service is waking up. See [DEPLOY.md](./DEPLOY.md) to
-prepare your own deployment.
+Try the hosted demo at
+[GitHub Project Health Agent](https://git-hub-project-health-agent-9q9i.vercel.app).
+The first load may be slow when the free hosting service is waking up. See
+[DEPLOY.md](./DEPLOY.md) to prepare your own deployment.
 
 <!-- SCREENSHOT HERE -->
 
